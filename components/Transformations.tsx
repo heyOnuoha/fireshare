@@ -54,8 +54,8 @@ const IMAGE_TRANSFORMATIONS: Transform[] = [
   {
     id: "rounded",
     label: "Rounded",
-    description: "round_corners=radius:30,background:white",
-    tasks: ["resize=width:300", "round_corners=radius:30,background:white"],
+    description: "rounded_corners=radius:30",
+    tasks: ["resize=width:300", "rounded_corners=radius:30"],
   },
   {
     id: "mono",

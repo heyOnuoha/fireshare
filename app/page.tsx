@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { Navbar } from "@/components/Navbar";
 import { Uploader } from "@/components/Uploader";
 
 export default function Home() {
@@ -7,21 +6,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-paper/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="inline-flex">
-            <Logo />
-          </Link>
-          <a
-            href="https://www.filestack.com"
-            target="_blank"
-            rel="noreferrer" 
-            className="text-sm text-ink-muted hover:text-ink"
-          >
-            Powered by Filestack ↗
-          </a>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="flex flex-1 items-center justify-center px-6 py-16 sm:py-24">
         <div className="w-full max-w-2xl">
@@ -37,6 +22,13 @@ export default function Home() {
               Drop a file (up to 500 KB) and we&apos;ll store it on Filestack
               and hand you a link you can send anywhere.
             </p>
+            <div className="mx-auto mt-6 max-w-lg rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-center">
+              <p className="text-[11px] leading-relaxed text-blue-600/80">
+                <strong>GDPR Notice:</strong> This is a Filestack demonstration use case. 
+                Files are automatically deleted after <strong>one week</strong>. 
+                Do not upload sensitive data.
+              </p>
+            </div>
           </div>
 
           <Uploader apiKey={apiKey} />
@@ -54,7 +46,12 @@ export default function Home() {
 
       <footer className="border-t border-border bg-paper/60">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4 text-xs text-ink-muted">
-          <span>Built with Filestack</span>
+          <div className="flex items-center gap-4">
+            <span>Built with Filestack</span>
+            <a href="https://discord.gg/filestack" target="_blank" rel="noreferrer" className="hover:text-ink transition-colors">
+              Discord
+            </a>
+          </div>
           <span>© {new Date().getFullYear()} Fireshare</span>
         </div>
       </footer>

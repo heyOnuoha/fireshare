@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and, gt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { Logo } from "@/components/Logo";
+import { Navbar } from "@/components/Navbar";
 import { CopyButton } from "@/components/CopyButton";
 import { Transformations } from "@/components/Transformations";
 import { formatBytes, fileIconKind } from "@/lib/utils";
@@ -12,10 +12,16 @@ type Params = { code: string };
 export const dynamic = "force-dynamic";
 
 async function getShare(code: string) {
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const rows = await db
     .select()
     .from(schema.shares)
-    .where(eq(schema.shares.code, code))
+    .where(
+      and(
+        eq(schema.shares.code, code),
+        gt(schema.shares.createdAt, oneWeekAgo)
+      )
+    )
     .limit(1);
   return rows[0];
 }
@@ -36,8 +42,9 @@ export async function generateMetadata({
   const share = await getShare(code);
   if (!share) return { title: "Share not found" };
   return {
-    title: `${share.filename} · Fireshare`,
-    description: `Shared file: ${share.filename} (${formatBytes(share.size)})`,
+    title: `${share.filename} · Fireshare Use Case`,
+    description: `Filestack Use Case: Shared file ${share.filename} (${formatBytes(share.size)}). This is a demonstration of Filestack's file sharing capabilities.`,
+    keywords: ["Filestack", "File Sharing", "Use Case", "GDPR Compliant", "TTL"],
   };
 }
 
@@ -57,19 +64,25 @@ export default async function SharePage({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-paper/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="inline-flex">
-            <Logo />
-          </Link>
-          <Link
-            href="/"
-            className="text-sm font-medium text-brand hover:text-brand-600"
+      <Navbar>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full bg-brand/10 px-4 py-1.5 text-sm font-semibold text-brand transition hover:bg-brand/20"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-3.5 w-3.5"
           >
-            Share your own →
-          </Link>
-        </div>
-      </header>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Share another file
+        </Link>
+      </Navbar>
 
       <main className="flex flex-1 items-start justify-center px-6 py-12 sm:py-16">
         <div className="w-full max-w-2xl">
@@ -130,6 +143,18 @@ export default async function SharePage({
 
           <div className="mt-4">
             <Transformations handle={share.handle} mimetype={share.mimetype} />
+          </div>
+
+          <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-center">
+            <p className="text-xs font-medium text-blue-800">
+              Fireshare Use Case Disclaimer
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-blue-600/80">
+              This application is a demonstration use case for Filestack. 
+              To comply with GDPR and privacy standards, all uploaded files are 
+              automatically deleted after a <strong>one-week TTL (Time To Live)</strong>. 
+              Do not upload sensitive or permanent data.
+            </p>
           </div>
 
           <p className="mt-4 text-center text-xs text-ink-muted">
